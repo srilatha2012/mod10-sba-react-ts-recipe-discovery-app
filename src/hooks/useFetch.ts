@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+// reusable hook to handling data fetching logic
 function useFetch<T>(url: string) {
     const [data, setData] = useState<T | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
