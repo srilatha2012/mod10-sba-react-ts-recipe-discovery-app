@@ -4,3 +4,14 @@ export type FavoritesContextType = {
    removeFavorite : (recipeId : string) => void;
    isFavorite : (recipeId: string) => boolean;
  };
+
+ export type Category = {
+    idCategory : string;
+    strCategory : string;
+    strCategoryThumb : string;
+    strCategoryDescription : string;
+ }
+
+ export type CategoriesResponse = {
+    categories : Category[];
+ }
