@@ -10,7 +10,7 @@ export function HomePage() {
     return (
         <div>
             <h1>Recipe Categories</h1>
-            <div>
+            <div className="categories-grid">
                {data?.categories.map((category) => (
                 <Link
                   key=  {category.idCategory}
