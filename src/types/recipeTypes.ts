@@ -25,3 +25,17 @@ export type FavoritesContextType = {
  export type MealsResponse = {
    meals : Meal[];
  }
+
+ export type RecipeDetails = {
+   idMeal : string;
+   strMeal : string;
+   strMealThumb : string;
+   strCategory : string;
+   strArea : string;
+   strInstructions : string;
+   [key : string] : string;
+ }
+
+ export type RecipeDetailsResponse = {
+   meals : RecipeDetails[] | null;
+ }

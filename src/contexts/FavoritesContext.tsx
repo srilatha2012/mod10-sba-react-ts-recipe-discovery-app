@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext } from "react";
 import type { FavoritesContextType } from "../types/recipeTypes";
 import useLocalStorage from "../hooks/useLocalStorage";
 
@@ -29,4 +29,12 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
             {children}
         </FavoritesContext.Provider>
     )
+}
+
+export function useFavorites() {
+    const context = useContext(FavoritesContext);
+    if(!context) {
+      throw new Error("useFavorites must be used inside FavoritesProvider")
+    }
+    return context;
 }
