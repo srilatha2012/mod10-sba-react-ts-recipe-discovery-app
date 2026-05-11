@@ -8,7 +8,13 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
     const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>("favoriteRecipes", []);
 
     function addFavorite(recipeId: string) {
-        setFavoriteIds((prevIds) => [...prevIds, recipeId]);
+        setFavoriteIds((prevIds) => {
+            if (prevIds.includes(recipeId)) {
+                return prevIds;
+            }
+
+            return [...prevIds, recipeId];
+        });
     }
     function removeFavorite(recipeId: string) {
         setFavoriteIds((prevIds) => prevIds.filter((id) => id !== recipeId));
@@ -33,8 +39,8 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
 
 export function useFavorites() {
     const context = useContext(FavoritesContext);
-    if(!context) {
-      throw new Error("useFavorites must be used inside FavoritesProvider")
+    if (!context) {
+        throw new Error("useFavorites must be used inside FavoritesProvider")
     }
     return context;
 }

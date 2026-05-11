@@ -39,3 +39,5 @@ export type FavoritesContextType = {
  export type RecipeDetailsResponse = {
    meals : RecipeDetails[] | null;
  }
+
+ 

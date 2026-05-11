@@ -6,10 +6,12 @@ import { useFavorites } from "../contexts/FavoritesContext";
 export function RecipeDetailPage() {
 
     const { recipeId } = useParams<{ recipeId: string }>();
+
+    const { addFavorite, removeFavorite, isFavorite } = useFavorites();
+
     const { data, loading, error } =
         useFetch<RecipeDetailsResponse>(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${recipeId}`);
 
-    const {addFavorite, removeFavorite, isFavorite: checkIsFavorite,} = useFavorites();
 
     if (loading) return <p>loading Recepie Details</p>
     if (error) return <p>{error}</p>
@@ -17,12 +19,15 @@ export function RecipeDetailPage() {
     const recipe = data?.meals?.[0];
 
     if (!recipe) return <p>Recipe not found</p>
+
+    const favorite = isFavorite(recipe.idMeal);
+
     const recipeIdValue = recipe.idMeal;
-   
-    const favorite =checkIsFavorite(recipe.idMeal);
+
+    // const favorite =checkIsFavorite(recipe.idMeal);
 
     function handleFavoriteClick() {
-        if(favorite) {
+        if (favorite) {
             removeFavorite(recipeIdValue);
         } else {
             addFavorite(recipeIdValue);
@@ -36,7 +41,10 @@ export function RecipeDetailPage() {
                 src={recipe.strMealThumb}
                 alt={recipe.strMeal}
                 width="300"
-            />
+            /><br/>
+            <button onClick={handleFavoriteClick}>
+                {favorite ? "Remove from Favorites" : "Add to Favorites"}
+            </button>
             <p>
                 <strong>Category:</strong> {recipe.strCategory}
             </p>
@@ -44,9 +52,6 @@ export function RecipeDetailPage() {
                 <strong>Area:</strong> {recipe.strArea}
             </p>
 
-            <button onClick={handleFavoriteClick}>
-             {favorite ? "Remove from Favorites" : "Add to Favorites"}
-            </button>
             <h2>Instructions</h2>
             <p>{recipe.strInstructions}</p>
             <h2>Ingredients</h2>
