@@ -1,25 +1,44 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useFavorites } from "../contexts/FavoritesContext";
 import type { Meal } from "../types/recipeTypes";
-import { Link } from "react-router-dom";
+import RecipeCard from "../components/RecipeCard";
+import Spinner from "../components/Spinner";
+import ErrorMessage from "../components/ErrorMessage";
 
 export default function FavoritesPage() {
   const { favoriteIds } = useFavorites();
   const [favoriteMeals, setFavoriteMeals] = useState<Meal[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function loadFavorites() {
-      const results = await Promise.all(
-        favoriteIds.map(async (id) => {
-          const response = await fetch(
-            `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`
-          );
-          const data = await response.json();
-          return data.meals[0];
-        })
-      );
+      try {
+        setLoading(true);
+        setError("");
 
-      setFavoriteMeals(results);
+        const results = await Promise.all(
+          favoriteIds.map(async (id) => {
+            const response = await fetch(
+              `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`
+            );
+
+            if (!response.ok) {
+              throw new Error("Failed to fetch favorite recipes.");
+            }
+
+            const data = await response.json();
+            return data.meals[0];
+          })
+        );
+
+        setFavoriteMeals(results);
+      } catch (err) {
+        setError("Could not load favorite recipes.");
+      } finally {
+        setLoading(false);
+      }
     }
 
     if (favoriteIds.length > 0) {
@@ -28,6 +47,10 @@ export default function FavoritesPage() {
       setFavoriteMeals([]);
     }
   }, [favoriteIds]);
+
+  if (loading) return <Spinner />;
+
+  if (error) return <ErrorMessage message={error} />;
 
   if (favoriteIds.length === 0) {
     return (
@@ -45,12 +68,7 @@ export default function FavoritesPage() {
 
       <div className="recipes-grid">
         {favoriteMeals.map((meal) => (
-          <Link to={`/recipe/${meal.idMeal}`} key={meal.idMeal}>
-            <div>
-              <img src={meal.strMealThumb} alt={meal.strMeal} />
-              <h3>{meal.strMeal}</h3>
-            </div>
-          </Link>
+          <RecipeCard key={meal.idMeal} meal={meal} />
         ))}
       </div>
     </div>

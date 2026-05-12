@@ -40,4 +40,11 @@ export type FavoritesContextType = {
    meals : RecipeDetails[] | null;
  }
 
+ export type RecipeCardProps = {
+   meal : Meal;
+ }
+
+ export type ErrorMessageProps = {
+    message?: string
+ }
  

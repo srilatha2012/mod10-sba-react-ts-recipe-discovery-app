@@ -1,6 +1,9 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import type { MealsResponse } from "../types/recipeTypes";
 import useFetch from "../hooks/useFetch";
+import Spinner from "../components/Spinner";
+import ErrorMessage from "../components/ErrorMessage";
+import RecipeCard from "../components/RecipeCard";
 
 export default function SearchResultsPage() {
   const [searchParams] = useSearchParams();
@@ -10,8 +13,9 @@ export default function SearchResultsPage() {
     `https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`
   );
 
-  if (loading) return <p>Loading search results...</p>;
-  if (error) return <p>Something went wrong.</p>;
+  if (loading) return <Spinner />;
+
+  if (error) return <ErrorMessage message={error} />;
 
   const meals = data?.meals || [];
 
@@ -24,12 +28,7 @@ export default function SearchResultsPage() {
       ) : (
         <div className="recipes-grid">
           {meals.map((meal) => (
-            <Link to={`/recipe/${meal.idMeal}`} key={meal.idMeal}>
-              <div>
-                <img src={meal.strMealThumb} alt={meal.strMeal} />
-                <h3>{meal.strMeal}</h3>
-              </div>
-            </Link>
+            <RecipeCard key={meal.idMeal} meal={meal} />
           ))}
         </div>
       )}

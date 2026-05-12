@@ -1,31 +1,32 @@
-import { Link, useParams } from "react-router-dom";
-import useFetch from "../hooks/useFetch"
+import { useParams } from "react-router-dom";
+import useFetch from "../hooks/useFetch";
 import type { MealsResponse } from "../types/recipeTypes";
+import Spinner from "../components/Spinner";
+import ErrorMessage from "../components/ErrorMessage";
+import RecipeCard from "../components/RecipeCard";
 
-export function  CategoryPage() {
+export function CategoryPage() {
+  const { categoryName } = useParams<{ categoryName: string }>();
 
-    const {categoryName} = useParams();
+  const { data, loading, error } = useFetch<MealsResponse>(
+    `https://www.themealdb.com/api/json/v1/1/filter.php?c=${categoryName}`
+  );
 
-    const {data, loading, error} 
-    = useFetch<MealsResponse>(`https://www.themealdb.com/api/json/v1/1/filter.php?c=${categoryName}`);
+  if (loading) return <Spinner />;
 
-    if(loading) return <p>Loading Categories</p>
-    if(error) return <p>{error}</p>
-    return (
-        <div>
-        <h1>{categoryName} Recipes</h1>
-        {
-            data?.meals.map((meal) => (
-              <Link 
-                key={meal.idMeal}
-                to={`/recipe/${meal.idMeal}`}
-              >
-              <img 
-                src={meal.strMealThumb}
-                alt= {meal.strMeal} />
-                <h3>{meal.strMeal}</h3>
-              </Link>
-            ))}
-        </div>
-    )
+  if (error) return <ErrorMessage message={error} />;
+
+  const meals = data?.meals || [];
+
+  return (
+    <div>
+      <h1>{categoryName} Recipes</h1>
+
+      <div className="recipes-grid">
+        {meals.map((meal) => (
+          <RecipeCard key={meal.idMeal} meal={meal} />
+        ))}
+      </div>
+    </div>
+  );
 }
