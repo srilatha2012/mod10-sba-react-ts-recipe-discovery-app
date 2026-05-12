@@ -5,7 +5,7 @@ import { HomePage } from './pages/HomePage'
 import { CategoryPage } from './pages/CategoryPage'
 import { RecipeDetailPage } from './pages/RecipeDetailPage'
 import  FavoritesPage from './pages/FavoritesPage'
-import { SearchResultsPage } from './pages/SearchResultsPage'
+import SearchResultsPage from './pages/SearchResultsPage'
 
 function App() {
   
